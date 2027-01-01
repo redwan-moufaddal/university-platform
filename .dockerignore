@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+backend/.venv
+backend/media
+backend/staticfiles
+**/__pycache__
+*.pyc
+**/node_modules
+**/dist
+**/coverage
+**/.vite

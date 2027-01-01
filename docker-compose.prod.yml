@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:19.0-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      DJANGO_DEBUG: "false"
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend-students:
+    build:
+      context: ./frontend-students
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    ports:
+      - "${STUDENTS_PROD_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend-teachers:
+    build:
+      context: ./frontend-teachers
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    ports:
+      - "${TEACHERS_PROD_PORT:-8082}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
