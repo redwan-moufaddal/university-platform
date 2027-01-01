@@ -66,8 +66,9 @@ The initial foundation pins these runtime and direct dependency versions:
 
 ## Run locally
 
-Install Docker Engine with the Docker Compose plugin, Node.js 26.15.1, and
-Python 3.14.11. From the repository root:
+Install Docker Engine with the Docker Compose plugin. Python 3.14.11 and
+PostgreSQL 19.0 are pinned in the backend image and Compose configuration, so
+they do not need to be installed on the host. From the repository root:
 
 ```sh
 cp .env.example .env
@@ -93,18 +94,20 @@ database data).
 
 ## Tests and checks
 
-Run all three apps' tests:
+Run all three apps' tests in their containers. The backend test container uses
+the PostgreSQL service defined by Compose:
 
 ```sh
-docker compose run --rm backend python manage.py test
+docker compose run --rm backend python manage.py test -v 2
 docker compose run --rm frontend-students npm test
 docker compose run --rm frontend-teachers npm test
 ```
 
-Run backend lint, migration, and Django checks:
+Run backend lint, formatting, migration, and Django checks:
 
 ```sh
 docker compose run --rm backend ruff check .
+docker compose run --rm backend ruff format --check .
 docker compose run --rm backend python manage.py makemigrations --check --dry-run
 docker compose run --rm backend python manage.py check
 ```
@@ -122,6 +125,12 @@ GitHub Actions runs backend tests and checks, plus tests, type checks, and
 production builds for both frontends.
 
 ## Deployment foundation
+
+[`render.yaml`](render.yaml) defines the student and teacher frontends as
+separate Render static sites. Both use the `main` branch and deploy only after
+GitHub CI checks pass. Connect Render to this private GitHub repository and
+grant it repository access when creating the Blueprint; the backend is not
+deployed by this Blueprint.
 
 The production Compose file builds the backend and static frontend containers
 and runs PostgreSQL:

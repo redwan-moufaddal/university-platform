@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: university-platform-students
+    runtime: static
+    branch: main
+    rootDir: frontend-students
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - frontend-students/**
+
+  - type: web
+    name: university-platform-teachers
+    runtime: static
+    branch: main
+    rootDir: frontend-teachers
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - frontend-teachers/**

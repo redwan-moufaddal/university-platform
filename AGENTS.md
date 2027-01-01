@@ -21,5 +21,8 @@
 - Add or update focused tests for behavior changes. Run the relevant app tests,
   type checks, and builds; report commands and actual results without
   overstating checks that could not run.
+- Keep the Render static frontend sites configured to deploy from `main` only
+  after GitHub CI checks pass; do not add backend services to that Blueprint
+  without an explicit request.
 - Keep `README.md`, `docs/`, and this file consistent with intentional
   architecture and setup changes.
