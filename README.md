@@ -128,9 +128,8 @@ production builds for both frontends.
 
 [`render.yaml`](render.yaml) defines the student and teacher frontends as
 separate Render static sites. Both use the `main` branch and deploy only after
-GitHub CI checks pass. Connect Render to this private GitHub repository and
-grant it repository access when creating the Blueprint; the backend is not
-deployed by this Blueprint.
+GitHub CI checks pass. Connect Render to this GitHub repository when creating
+the Blueprint; the backend is not deployed by this Blueprint.
 
 The production Compose file builds the backend and static frontend containers
 and runs PostgreSQL:
