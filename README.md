@@ -37,16 +37,21 @@ Those documents are a roadmap/reference, not implemented product behavior.
 
 ## Architecture
 
-This is a single repository with a modular Django monolith and one REST API
-shared by both web applications. PostgreSQL is the database. Redis, Django
-Channels, and Celery are intentionally not included in this foundation.
+This is a single repository with a modular Django monolith, one REST API, and
+one React web application. PostgreSQL is the database. Redis, Django Channels,
+and Celery are intentionally not included in this foundation.
 
 ```text
-frontend-students/  React + Vite + TypeScript for students and representatives
-frontend-teachers/  React + Vite + TypeScript for professors and administration
+frontend/           React + Vite + TypeScript; role-specific UI lives in src/features/
 backend/            Django + Django REST Framework + PostgreSQL
 docs/               Product feature inventory and blueprint
 ```
+
+The shared application shell receives the signed-in user's role and renders
+the matching page and menu. A student role is currently supplied only as an
+initial shell placeholder; login and authentication are not implemented yet.
+Frontend role checks are for usability only; the backend remains responsible
+for authentication, authorization, and access restrictions.
 
 The backend uses the custom `users.User` model, configured before the initial
 migration. Do not replace it with Django's default user model.
@@ -74,8 +79,8 @@ they do not need to be installed on the host. From the repository root:
 cp .env.example .env
 ```
 
-Replace the development placeholders in `.env`, then start all three
-applications and PostgreSQL:
+Replace the development placeholders in `.env`, then start the frontend,
+backend, and PostgreSQL:
 
 ```sh
 docker compose up --build
@@ -83,8 +88,7 @@ docker compose up --build
 
 The applications are available at:
 
-- Students: <http://localhost:5173>
-- Teachers and administration: <http://localhost:5174>
+- University Platform: <http://localhost:5173>
 - Backend health endpoint: <http://localhost:8000/health/>
 
 The backend container applies the initial database migrations when it starts.
@@ -94,13 +98,12 @@ database data).
 
 ## Tests and checks
 
-Run all three apps' tests in their containers. The backend test container uses
-the PostgreSQL service defined by Compose:
+Run the frontend and backend tests in their containers. The backend test
+container uses the PostgreSQL service defined by Compose:
 
 ```sh
 docker compose run --rm backend python manage.py test -v 2
-docker compose run --rm frontend-students npm test
-docker compose run --rm frontend-teachers npm test
+docker compose run --rm frontend npm test
 ```
 
 Run backend lint, formatting, migration, and Django checks:
@@ -115,24 +118,23 @@ docker compose run --rm backend python manage.py check
 Run frontend type checks and production builds:
 
 ```sh
-docker compose run --rm frontend-students npm run typecheck
-docker compose run --rm frontend-students npm run build
-docker compose run --rm frontend-teachers npm run typecheck
-docker compose run --rm frontend-teachers npm run build
+docker compose run --rm frontend npm run typecheck
+docker compose run --rm frontend npm run build
 ```
 
-GitHub Actions runs backend tests and checks, plus tests, type checks, and
-production builds for both frontends.
+GitHub Actions runs backend tests and checks plus frontend tests, type checks,
+and a production build.
 
 ## Deployment foundation
 
-[`render.yaml`](render.yaml) defines the student and teacher frontends as
-separate Render static sites. Both use the `main` branch and deploy only after
-GitHub CI checks pass. Connect Render to this GitHub repository when creating
-the Blueprint; the backend is not deployed by this Blueprint.
+[`render.yaml`](render.yaml) defines one Render static site named
+`university-platform`. It uses the `main` branch, rewrites client routes to
+`/index.html`, and deploys only after GitHub CI checks pass. Connect Render to
+this GitHub repository when creating the Blueprint; the backend is not
+deployed by this Blueprint.
 
-The production Compose file builds the backend and static frontend containers
-and runs PostgreSQL:
+The production Compose file builds the backend and single static frontend
+containers and runs PostgreSQL:
 
 ```sh
 cp .env.example .env

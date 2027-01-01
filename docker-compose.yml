@@ -37,27 +37,16 @@ services:
       timeout: 5s
       retries: 5
 
-  frontend-students:
+  frontend:
     build:
-      context: ./frontend-students
+      context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "${STUDENTS_PORT:-5173}:5173"
+      - "${FRONTEND_PORT:-5173}:5173"
     volumes:
-      - ./frontend-students:/app
-      - students_node_modules:/app/node_modules
-
-  frontend-teachers:
-    build:
-      context: ./frontend-teachers
-      dockerfile: Dockerfile
-    ports:
-      - "${TEACHERS_PORT:-5174}:5173"
-    volumes:
-      - ./frontend-teachers:/app
-      - teachers_node_modules:/app/node_modules
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
 
 volumes:
   postgres_data:
-  students_node_modules:
-  teachers_node_modules:
+  frontend_node_modules:

@@ -1,0 +1,33 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  gap: 2rem;
+  padding: 1rem 2rem;
+}
+
+.app-brand {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a {
+  color: inherit;
+}
+
+main {
+  padding: 2rem;
+}

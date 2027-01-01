@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -37,24 +37,13 @@ services:
       timeout: 5s
       retries: 5
 
-  frontend-students:
+  frontend:
     build:
-      context: ./frontend-students
+      context: ./frontend
       dockerfile: Dockerfile.prod
     restart: unless-stopped
     ports:
-      - "${STUDENTS_PROD_PORT:-8081}:80"
-    depends_on:
-      backend:
-        condition: service_healthy
-
-  frontend-teachers:
-    build:
-      context: ./frontend-teachers
-      dockerfile: Dockerfile.prod
-    restart: unless-stopped
-    ports:
-      - "${TEACHERS_PROD_PORT:-8082}:80"
+      - "${FRONTEND_PROD_PORT:-8081}:80"
     depends_on:
       backend:
         condition: service_healthy

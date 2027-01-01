@@ -2,8 +2,10 @@
 
 - Keep this repository an empty product foundation unless a task explicitly
   requests a feature. Do not implement roadmap items preemptively.
-- Preserve the modular-monolith architecture: both frontends use the one
-  Django REST API in `backend/`.
+- Preserve the modular-monolith architecture: the single React frontend uses
+  the one Django REST API in `backend/`.
+- Keep role-specific UI in separate `frontend/src/features/` folders. Role-based
+  pages and menus are usability only; they do not grant permissions.
 - Enforce authorization and access restrictions in the backend. A frontend
   check may improve usability but must never be the security boundary.
 - `backend/users.User` is the custom Django user model. Keep it in place before
@@ -21,7 +23,7 @@
 - Add or update focused tests for behavior changes. Run the relevant app tests,
   type checks, and builds; report commands and actual results without
   overstating checks that could not run.
-- Keep the Render static frontend sites configured to deploy from `main` only
+- Keep the Render static frontend site configured to deploy from `main` only
   after GitHub CI checks pass; do not add backend services to that Blueprint
   without an explicit request.
 - Keep `README.md`, `docs/`, and this file consistent with intentional
